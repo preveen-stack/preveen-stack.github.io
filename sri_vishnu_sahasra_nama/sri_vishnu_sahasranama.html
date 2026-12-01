@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>॥ श्री विष्णु सहस्रनाम ॥</title>
+
+    <!-- PWA Meta Tags for GitHub Pages & Mobile Installation -->
+    <meta name="theme-color" content="#d8bfff">
+    <meta name="description" content="श्री विष्णु सहस्रनाम स्तोत्रम् - १०८ श्लोक (ऑफ़लाइन मोबाइल ऐप)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="विष्णु सहस्रनाम">
+    <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
+    <link id="appleTouchIconLink" rel="apple-touch-icon" href="">
+    <link id="faviconLink" rel="icon" type="image/png" href="">
+
+    <!-- Tailwind CSS for responsive layout & utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Devanagari for crisp, authentic Sanskrit script rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Ensure crisp Devanagari rendering and prevent accidental text selection during taps/long presses */
+        * {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #18181b;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Signature red "॥ हरिः ॐ ॥" with bright yellow double-underline matching reference image */
+        .hari-om-banner {
+            color: #ff2222;
+            text-decoration-line: underline;
+            text-decoration-style: double;
+            text-decoration-color: #facc15;
+            text-decoration-thickness: 2.5px;
+            text-underline-offset: 6px;
+        }
+
+        /* Smooth fade transition when switching verses */
+        .verse-transition {
+            transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+        }
+
+        .verse-pressed {
+            transform: scale(0.985);
+            opacity: 0.78;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-white text-zinc-900 overflow-x-hidden">
+
+    <!-- Top Lavender Header Bar matching reference image (#d8bfff) -->
+    <header class="w-full bg-[#d8bfff] py-3.5 px-3 sm:px-4 shadow-xs sticky top-0 z-20 flex items-center justify-between gap-2">
+        <!-- Left Action: Subtle PWA Install / GitHub Pages Offline Export Button -->
+        <div class="flex items-center gap-1.5 min-w-[68px]">
+            <button id="installAppBtn" aria-label="ऐप इंस्टॉल करें" title="मोबाइल पर इंस्टॉल करें (Install PWA)"
+                class="px-2.5 py-1 rounded-full bg-white/70 hover:bg-white active:scale-95 text-[11px] sm:text-xs font-semibold text-zinc-900 transition flex items-center gap-1 shadow-2xs">
+                <svg class="w-3.5 h-3.5 text-purple-900 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                <span id="installBtnLabel">इंस्टॉल</span>
+            </button>
+        </div>
+
+        <h1 class="text-base sm:text-xl md:text-2xl font-medium text-zinc-900 tracking-wide text-center truncate">
+            ॥ श्री विष्णु सहस्रनाम ॥
+        </h1>
+
+        <!-- Right Action: Subtle Verse Selector Trigger for quick jump -->
+        <div class="flex items-center justify-end min-w-[68px]">
+            <button id="jumpMenuBtn" aria-label="श्लोक चयन" title="श्लोक संख्या चुनें"
+                class="px-2.5 py-1 rounded-full bg-white/60 hover:bg-white/90 active:scale-95 text-xs sm:text-sm font-semibold text-zinc-800 transition">
+                <span id="headerCounter">१ / १०८</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-2xl mx-auto flex flex-col items-center justify-center px-4 pt-5 pb-6">
+
+        <!-- Centered Lord Vishnu Artwork (Vishwaroopam / Traditional Art with graceful fallback) -->
+        <div class="w-full flex justify-center mb-3 sm:mb-4">
+            <div class="relative w-44 sm:w-52 md:w-60 aspect-[3/4] rounded-sm overflow-hidden shadow-sm border border-zinc-200 bg-amber-50 flex items-center justify-center">
+                <img
+                    id="vishnuImage"
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Vishvarupa_Vishnu.jpg/600px-Vishvarupa_Vishnu.jpg"
+                    alt="श्री विश्वरूप विष्णु"
+                    class="w-full h-full object-cover object-top pointer-events-none"
+                    onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Lord_Vishnu.jpg/600px-Lord_Vishnu.jpg'; this.onerror=function(){ document.getElementById('vishnuFallbackSvg').classList.remove('hidden'); this.classList.add('hidden'); };"
+                />
+                <!-- Fallback Traditional Devotional SVG Emblem if offline/image blocked -->
+                <div id="vishnuFallbackSvg" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-amber-100 via-orange-50 to-amber-200 p-4 text-center">
+                    <svg viewBox="0 0 120 150" class="w-28 h-36 text-amber-700" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="60" cy="65" r="44" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+                        <circle cx="60" cy="65" r="34" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+                        <!-- Tilak (Urdhva Pundra) -->
+                        <path d="M51 44 V68 C51 74 69 74 69 68 V44" stroke="#1e3a8a" stroke-width="3.5" stroke-linecap="round"/>
+                        <path d="M60 46 V69" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Lotus Base -->
+                        <path d="M35 112 Q60 95 85 112 Q60 122 35 112 Z" fill="#f59e0b"/>
+                        <text x="60" y="136" text-anchor="middle" fill="#92400e" font-size="11" font-weight="bold">ॐ नमो भगवते वासुदेवाय</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sacred Invocation Banner: ॥ हरिः ॐ ॥ -->
+        <div class="mb-3 sm:mb-4 text-center">
+            <span class="hari-om-banner text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-wide inline-block px-1">
+                ॥ हरिः ॐ ॥
+            </span>
+        </div>
+
+        <!-- Interactive Verse Touch/Click Zone -->
+        <section
+            id="verseTouchArea"
+            role="button"
+            tabindex="0"
+            aria-label="अगले श्लोक के लिए दबाएँ, पिछले श्लोक के लिए देर तक दबाएँ"
+            class="w-full flex-1 flex flex-col items-center justify-center text-center px-2 py-3 rounded-2xl cursor-pointer verse-transition active:bg-amber-50/40 focus:outline-none"
+        >
+            <!-- Sanskrit Verse Text -->
+            <p id="verseText" class="text-[1.65rem] leading-[1.48] sm:text-3xl sm:leading-[1.52] md:text-4xl md:leading-[1.55] font-medium text-zinc-950 whitespace-pre-line break-words">
+                <!-- Populated dynamically via JS -->
+            </p>
+
+            <!-- Sanskrit Verse Number (e.g. १॥ ... १०८॥) -->
+            <div id="verseNumber" class="mt-2 sm:mt-3 text-[1.7rem] sm:text-3xl md:text-4xl font-semibold text-zinc-950 tracking-wider">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Minimalist Subtle Footer Hint -->
+    <footer class="w-full py-2.5 px-4 text-center text-[11px] sm:text-xs text-zinc-400">
+        <span>स्पर्श (Tap): अगला श्लोक &nbsp;•&nbsp; दीर्घ स्पर्श (Long Press): पिछला श्लोक</span>
+    </footer>
+
+    <!-- Quick Verse Jump Modal (Hidden by default, opens when tapping header counter) -->
+    <div id="jumpModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[1px] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 border border-purple-100">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-bold text-zinc-900">श्लोक पर जाएँ (१ - १०८)</h2>
+                <button id="closeModalBtn" class="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 text-sm font-bold">✕</button>
+            </div>
+            <div class="grid grid-cols-6 gap-1.5 max-h-64 overflow-y-auto pr-1" id="verseGrid">
+                <!-- 1 to 108 Sanskrit buttons injected here -->
+            </div>
+            <div class="mt-4 flex justify-between gap-2">
+                <button id="resetFirstBtn" class="flex-1 py-2 rounded-xl bg-purple-100 text-purple-900 text-xs font-semibold hover:bg-purple-200 transition">
+                    प्रथम श्लोक (१)
+                </button>
+                <button id="closeModalBottomBtn" class="flex-1 py-2 rounded-xl bg-zinc-100 text-zinc-800 text-xs font-semibold hover:bg-zinc-200 transition">
+                    बंद करें
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Install & GitHub Pages Deployment Modal -->
+    <div id="pwaModal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 border border-purple-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <img id="modalAppIconPreview" alt="App Icon" class="w-9 h-9 rounded-xl border border-purple-200 shadow-2xs" />
+                    <div>
+                        <h2 class="text-base font-bold text-zinc-900 leading-tight">ऐप इंस्टॉल और ऑफ़लाइन उपयोग</h2>
+                        <p class="text-[11px] text-zinc-500">GitHub Pages (github.io) PWA Ready</p>
+                    </div>
+                </div>
+                <button id="closePwaModalBtn" class="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 text-sm font-bold">✕</button>
+            </div>
+
+            <!-- Native Install Trigger (shown when browser beforeinstallprompt is available) -->
+            <div id="nativeInstallSection" class="hidden mb-4 p-3 rounded-xl bg-purple-50 border border-purple-200">
+                <p class="text-xs text-zinc-700 mb-2">इस ऐप को अपने फ़ोन या कंप्यूटर पर सीधे इंस्टॉल करें (बिना इंटरनेट के चलेगा):</p>
+                <button id="triggerNativeInstallBtn" class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold shadow-xs transition active:scale-98">
+                    अभी इंस्टॉल करें (Install App)
+                </button>
+            </div>
+
+            <!-- Mobile Manual Install Instructions (iOS Safari & Android Chrome) -->
+            <div class="mb-4 p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-zinc-800 space-y-1.5">
+                <p class="font-bold text-amber-900">मोबाइल होम स्क्रीन पर कैसे जोड़ें:</p>
+                <p><span class="font-semibold">Android (Chrome):</span> ऊपर दाएँ कोने में <span class="font-bold">⋮</span> दबाएँ → <span class="font-semibold">"Add to Home screen" / "Install app"</span> चुनें।</p>
+                <p><span class="font-semibold">iPhone / iPad (Safari):</span> नीचे <span class="font-bold">Share (⍐)</span> बटन दबाएँ → <span class="font-semibold">"Add to Home Screen"</span> चुनें।</p>
+            </div>
+
+            <!-- GitHub Pages Repository Static Files Exporter -->
+            <div class="border-t border-zinc-200 pt-3">
+                <div class="flex items-center justify-between mb-1.5">
+                    <h3 class="text-xs font-bold text-zinc-900">GitHub Pages (github.io) के लिए फ़ाइलें डाउनलोड करें</h3>
+                    <span id="swStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 font-medium">PWA चेक...</span>
+                </div>
+                <p class="text-[11px] text-zinc-600 mb-2.5 leading-relaxed">
+                    GitHub Pages पर सभी ब्राउज़र में पूर्ण PWA इंस्टॉल के लिए इन तीनों फ़ाइलों को अपनी रिपॉज़िटरी के रूट फ़ोल्डर में रखें (सभी पाथ <code class="bg-zinc-100 px-1 rounded">./</code> रिलेटिव हैं):
+                </p>
+                <div class="grid grid-cols-3 gap-2 mb-2">
+                    <button id="downloadIndexBtn" class="py-2 px-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-semibold transition active:scale-95">
+                        ⬇ index.html
+                    </button>
+                    <button id="downloadManifestBtn" class="py-2 px-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-950 text-[11px] font-semibold transition active:scale-95">
+                        ⬇ manifest.json
+                    </button>
+                    <button id="downloadSwBtn" class="py-2 px-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-950 text-[11px] font-semibold transition active:scale-95">
+                        ⬇ sw.js
+                    </button>
+                </div>
+                <p id="exportFeedback" class="text-[11px] text-emerald-700 font-medium min-h-[16px] text-center"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Complete 108 Verses of Sri Vishnu Sahasranama Stotram in Devanagari Sanskrit
+         * Formatted cleanly into 4 padas (lines) for optimal mobile readability matching reference photo.
+         */
+        const VISHNU_SAHASRANAMA_VERSES = [
+            "विश्वं विष्णुर्वषट्कारो\nभूतभव्यभवत्प्रभुः।\nभूतकृद्भूतभृद्भावो\nभूतात्मा भूतभावनः॥",
+            "पूतात्मा परमात्मा च\nमुक्तानां परमा गतिः।\nअव्ययः पुरुषः साक्षी\nक्षेत्रज्ञोऽक्षर एव च॥",
+            "योगो योगविदां नेता\nप्रधानपुरुषेश्वरः।\nनारसिंहवपुः श्रीमान्\nकेशवः पुरुषोत्तमः॥",
+            "सर्वः शर्वः शिवः स्थाणुर्\nभूतादिर्निधिरव्ययः।\nसम्भवो भावनो भर्ता\nप्रभवः प्रभुरीश्वरः॥",
+            "स्वयम्भूः शम्भुरादित्यः\nपुष्कराक्षो महास्वनः।\nअनादिनिधनो धाता\nविधाता धातुरुत्तमः॥",
+            "अप्रमेयो हृषीकेशः\nपद्मनाभोऽमरप्रभुः।\nविश्वकर्मा मनुस्त्वष्टा\nस्थविष्ठः स्थविरो ध्रुवः॥",
+            "अग्राह्यः शाश्वतः कृष्णो\nलोहिताक्षः प्रतर्दनः।\nप्रभूतस्त्रिककुब्धाम\nपवित्रं मङ्गलं परम्॥",
+            "ईशानः प्राणदः प्राणो\nज्येष्ठः श्रेष्ठः प्रजापतिः।\nहिरण्यगर्भो भूगर्भो\nमाधवो मधुसूदनः॥",
+            "ईश्वरो विक्रमी धन्वी\nमेधावी विक्रमः क्रमः।\nअनुत्तमो दुराधर्षः\nकृतज्ञः कृतिरात्मवान्॥",
+            "सुरेशः शरणं शर्म\nविश्वरेताः प्रजाभवः।\nअहः संवत्सरो व्यालः\nप्रत्ययः सर्वदर्शनः॥",
+            "अजः सर्वेश्वरः सिद्धः\nसिद्धिः सर्वादिरच्युतः।\nवृषाकपिरमेयात्मा\nसर्वयोगविनिःसृतः॥",
+            "वसुर्वसुमनाः सत्यः\nसमात्मा सम्मितः समः।\nअमोघः पुण्डरीकाक्षो\nवृषकर्मा वृषाकृतिः॥",
+            "रुद्रो बहुशिरा बभ्रुर्\nविश्वयोनिः शुचिश्रवाः।\nअमृतः शाश्वतस्थाणुर्\nवरारोहो महातपाः॥",
+            "सर्वगः सर्वविद्भानुर्\nविष्वक्सेनो जनार्दनः।\nवेदो वेदविदव्यङ्गो\nवेदाङ्गो वेदवित्कविः॥",
+            "लोकाध्यक्षः सुराध्यक्षो\nधर्माध्यक्षः कृताकृतः।\nचतुरात्मा चतुर्व्यूहश्\nचतुर्दंष्ट्रश्चतुर्भुजः॥",
+            "भ्राजिष्णुर्भोजनं भोक्ता\nसहिष्णुर्जगदादिजः।\nअनघो विजयो जेता\nविश्वयोनिः पुनर्वसुः॥",
+            "उपेन्द्रो वामनः प्रांशुर\nमोघः शुचिरूर्जितः।\nअतीन्द्रः सङ्ग्रहः सर्गो\nधृतात्मा नियमो यमः॥",
+            "वेद्यो वैद्यः सदायोगी\nवीरहा माधवो मधुः।\nअतीन्द्रियो महामायो\nमहोत्साहो महाबलः॥",
+            "महाबुद्धिर्महावीर्यो\nमहाशक्तिर्महाद्युतिः।\nअनिर्देश्यवपुः श्रीमान\nमेयात्मा महाद्रिधृक्॥",
+            "महेष्वासो महीभर्ता\nश्रीनिवासः सतां गतिः।\nअनिरुद्धः सुरानन्दो\nगोविन्दो गोविदां पतिः॥",
+            "मरीचिर्दमनो हंसः\nसुपर्णो भुजगोत्तमः।\nहिरण्यनाभः सुतपाः\nपद्मनाभः प्रजापतिः॥",
+            "अमृत्युः सर्वदृक्सिंहः\nसन्धाता सन्धिमान्स्थिरः।\nअजो दुर्मर्षणः शास्ता\nविश्रुतात्मा सुरारिहा॥",
+            "गुरुर्गुरुतमो धाम\nसत्यः सत्यपराक्रमः।\nनिमिषोऽनिमिषः स्रग्वी\nवाचस्पतिरुदारधीः॥",
+            "अग्रणीर्ग्रामणीः श्रीमान्\nन्यायो नेता समीरणः।\nसहस्रमूर्धा विश्वात्मा\nसहस्राक्षः सहस्रपात्॥",
+            "आवर्तनो निवृत्तात्मा\nसंवृतः सम्प्रमर्दनः।\nअहः संवर्तको वह्निर\nनिलो धरणीधरः॥",
+            "सुप्रसादः प्रसन्नात्मा\nविश्वधृग्विश्वभुग्विभुः।\nसत्कर्ता सत्कृतः साधुर्\nजह्नुर्नारायणो नरः॥",
+            "असङ्ख्येयोऽप्रमेयात्मा\nविशिष्टः शिष्टकृच्छुचिः।\nसिद्धार्थः सिद्धसङ्कल्पः\nसिद्धिदः सिद्धिसाधनः॥",
+            "वृषाही वृषभो विष्णुर्\nवृषपर्वा वृषोदरः।\nवर्धनो वर्धमानश्च\nविविक्तः श्रुतिसागरः॥",
+            "सुभुजो दुर्धरो वाग्मी\nमहेन्द्रो वसुदो वसुः।\nनैकरूपो बृहद्रूपः\nशिपिविष्टः प्रकाशनः॥",
+            "ओजस्तेजोद्युतिधरः\nप्रकाशात्मा प्रतापनः।\nऋद्धः स्पष्टाक्षरो मन्त्रश्\nचन्द्रांशुर्भास्करद्युतिः॥",
+            "अमृतांशूद्भवो भानुः\nशशबिन्दुः सुरेश्वरः।\nऔषधं जगतः सेतुः\nसत्यधर्मपराक्रमः॥",
+            "भूतभव्यभवन्नाथः\nपवनः पावनोऽनलः।\nकामहा कामकृत्कान्तः\nकामः कामप्रदः प्रभुः॥",
+            "युगादिकृद्युगावर्तो\nनैकमायो महाशनः।\nअदृश्यो व्यक्तरूपश्च\nसहस्रजिदनन्तजित्॥",
+            "इष्टोऽविशिष्टः शिष्टेष्टः\nशिखण्डी नहुषो वृषः।\nक्रोधहा क्रोधकृत्कर्ता\nविश्वबाहुर्महीधरः॥",
+            "अच्युतः प्रथितः प्राणः\nप्राणदो वासवानुजः।\nअपांनिधिरधिष्ठानम\nप्रमत्तः प्रतिष्ठितः॥",
+            "स्कन्दः स्कन्दधरो धुर्यो\nवरदो वायुवाहनः।\nवासुदेवो बृहद्भानुर\nआदिदेवः पुरन्दरः॥",
+            "अशोकस्तारणस्तारः\nशूरः शौरिर्जनेश्वरः।\nअनुकूलः शतावर्तः\nपद्मी पद्मनिभेक्षणः॥",
+            "पद्मनाभोऽरविन्दाक्षः\nपद्मगर्भः शरीरभृत्।\nमहर्द्धिरृद्धो वृद्धात्मा\nमहाक्षो गरुडध्वजः॥",
+            "अतुलः शरभो भीमः\nसमयज्ञो हविर्हरिः।\nसर्वलक्षणलक्षण्यो\nलक्ष्मीवान्समितिञ्जयः॥",
+            "विक्षरो रोहितो मार्गो\nहेतुर्दामोदरः सहः।\nमहीधरो महाभागो\nवेगवानमिताशनः॥",
+            "उद्भवः क्षोभणो देवः\nश्रीगर्भः परमेश्वरः।\nकरणं कारणं कर्ता\nविकर्ता गहनो गुहः॥",
+            "व्यवसायो व्यवस्थानः\nसंस्थानः स्थानदो ध्रुवः।\nपरर्द्धिः परमस्पष्टस्\nतुष्टः पुष्टः शुभेक्षणः॥",
+            "रामो विरामो विरतो\nमार्गोन्यो नयोऽनयः।\nवीरः शक्तिमतां श्रेष्ठो\nधर्मो धर्मविदुत्तमः॥",
+            "वैकुण्ठः पुरुषः प्राणः\nप्राणदः प्रणवः पृथुः।\nहिरण्यगर्भः शत्रुघ्नो\nव्याप्तो वायुरधोक्षजः॥",
+            "ऋतुः सुदर्शनः कालः\nपरमेष्ठी परिग्रहः।\nउग्रः संवत्सरो दक्षो\nविश्रामो विश्वदक्षिणः॥",
+            "विस्तारः स्थावरस्थाणुः\nप्रमाणं बीजमव्ययम्।\nअर्थोऽनर्थो महाकोशो\nमहाभोगो महाधनः॥",
+            "अनिर्विण्णः स्थविष्ठोऽभूर्\nधर्मयूपो महामखः।\nनक्षत्रनेमिर्नक्षत्री\nक्षमः क्षामः समीहनः॥",
+            "यज्ञ इज्यो महेज्यश्च\nक्रतुः सत्रं सतां गतिः।\nसर्वदर्शी विमुक्तात्मा\nसर्वज्ञो ज्ञानमुत्तमम्॥",
+            "सुव्रतः सुमुखः सूक्ष्मः\nसुघोषः सुखदः सुहृत्।\nमनोहरो जितक्रोधो\nवीरबाहुर्विदारणः॥",
+            "स्वापनः स्ववशो व्यापी\nनैकात्मा नैककर्मकृत्।\nवत्सरो वत्सलो वत्सी\nरत्नगर्भो धनेश्वरः॥",
+            "धर्मगुब्धर्मकृद्धर्मी\nसदसत्क्षरमक्षरम्।\nअविज्ञाता सहस्रांशुर्\nविधाता कृतलक्षणः॥",
+            "गभस्तिनेमिः सत्त्वस्थः\nसिंहो भूतमहेश्वरः।\nआदिदेवो महादेवो\nदेवेशो देवभृद्गुरुः॥",
+            "उत्तरो गोपतिर्गोप्ता\nज्ञानगम्यः पुरातनः।\nशरीरभूतभृद्भोक्ता\nकपीन्द्रो भूरिदक्षिणः॥",
+            "सोमपोऽमृतपः सोमः\nपुरुजित्पुरुसत्तमः।\nविनयो जयः सत्यसन्धो\nदाशार्हः सात्वतां पतिः॥",
+            "जीवो विनयिता साक्षी\nमुकुन्दोऽमितविक्रमः।\nअम्भोनिधिरनन्तात्मा\nमहोदधिशयोऽन्तकः॥",
+            "अजो महार्हः स्वाभाव्यो\nजितामित्रः प्रमोदनः।\nआनन्दो नन्दनो नन्दः\nसत्यधर्मा त्रिविक्रमः॥",
+            "महर्षिः कपिलाचार्यः\nकृतज्ञो मेदिनीपतिः।\nत्रिपदस्त्रिदशाध्यक्षो\nमहाशृङ्गः कृतान्तकृत्॥",
+            "महावराहो गोविन्दः\nसुषेणः कनकाङ्गदी।\nगुह्यो गभीरो गहनो\nगुप्तश्चक्रगदाधरः॥",
+            "वेधाः स्वाङ्गोऽजितः कृष्णो\nदृढः सङ्कर्षणोऽच्युतः।\nवरुणो वारुणो वृक्षः\nपुष्कराक्षो महामनाः॥",
+            "भगवान् भगहाऽऽनन्दी\nवनमाली हलायुधः।\nआदित्यो ज्योतिरादित्यः\nसहिष्णुर्गतिसत्तमः॥",
+            "सुधन्वा खण्डपरशुर्\nदारुणो द्रविणप्रदः।\nदिवःस्पृक्सर्वदृग्व्यासो\nवाचस्पतिरयोनिजः॥",
+            "त्रिसामा सामगः साम\nनिर्वाणं भेषजं भिषक्।\nसन्न्यासकृच्छमः शान्तो\nनिष्ठा शान्तिः परायणम्॥",
+            "शुभाङ्गः शान्तिदः स्रष्टा\nकुमुदः कुवलेशयः।\nगोहितो गोपतिर्गोप्ता\nवृषभाक्षो वृषप्रियः॥",
+            "अनिवर्ती निवृत्तात्मा\nसङ्क्षेप्ता क्षेमकृच्छिवः।\nश्रीवत्सवक्षाः श्रीवासः\nश्रीपतिः श्रीमतांवरः॥",
+            "श्रीदः श्रीशः श्रीनिवासः\nश्रीनिधिः श्रीविभावनः।\nश्रीधरः श्रीकरः श्रेयः\nश्रीमान्लोकत्रयाश्रयः॥",
+            "स्वक्षः स्वङ्गः शतानन्दो\nनन्दिर्ज्योतिर्गणेश्वरः।\nविजितात्माऽविधेयात्मा\nसत्कीर्तिश्छिन्नसंशयः॥",
+            "उदीर्णः सर्वतश्चक्षुर\nनीशः शाश्वतस्थिरः।\nभूशयो भूषणो भूतिर्\nविशोकः शोकनाशनः॥",
+            "अर्चिष्मानर्चितः कुम्भो\nविशुद्धात्मा विशोधनः।\nअनिरुद्धोऽप्रतिरथः\nप्रद्युम्नोऽमितविक्रमः॥",
+            "कालनेमिनिहा वीरः\nशौरिः शूरजनेश्वरः।\nत्रिलोकात्मा त्रिलोकेशः\nकेशवः केशिहा हरिः॥",
+            "कामदेवः कामपालः\nकामी कान्तः कृतागमः।\nअनिर्देश्यवपुर्विष्णुर्\nवीरोऽनन्तो धनञ्जयः॥",
+            "ब्रह्मण्यो ब्रह्मकृद् ब्रह्मा\nब्रह्म ब्रह्मविवर्धनः।\nब्रह्मविद् ब्राह्मणो ब्रह्मी\nब्रह्मज्ञो ब्राह्मणप्रियः॥",
+            "महाक्रमो महाकर्मा\nमहातेजा महोरगः।\nमहाक्रतुर्महायज्वा\nमहायज्ञो महाहविः॥",
+            "स्तव्यः स्तवप्रियः स्तोत्रं\nस्तुतिः स्तोता रणप्रियः।\nपूर्णः पूरयिता पुण्यः\nपुण्यकीर्तिरनामयः॥",
+            "मनोजवस्तीर्थकरो\nवसुरेता वसुप्रदः।\nवसुप्रदो वासुदेवो\nवसुर्वसुमना हविः॥",
+            "सद्गतिः सत्कृतिः सत्ता\nसद्भूतिः सत्परायणः।\nशूरसेनो यदुश्रेष्ठः\nसन्निवासः सुयामुनः॥",
+            "भूतावासो वासुदेवः\nसर्वासुनिलयोऽनलः।\nदर्पहा दर्पदो दृप्तो\nदुर्धरोऽथापराजितः॥",
+            "विश्वमूर्तिर्महामूर्तिर्\nदीप्तमूर्तिरमूर्तिमान्।\nअनेकमूर्तिरव्यक्तः\nशतमूर्तिः शताननः॥",
+            "एको नैकः सवः कः किं\nयत्तत्पदमनुत्तमम्।\nलोकबन्धुर्लोकनाथो\nमाधवो भक्तवत्सलः॥",
+            "सुवर्णवर्णो हेमाङ्गो\nवराङ्गश्चन्दनाङ्गदी।\nवीरहा विषमः शून्यो\nघृताशीरचलश्चलः॥",
+            "अमानी मानदो मान्यो\nलोकस्वामी त्रिलोकधृत्।\nसुमेधा मेधजो धन्यः\nसत्यमेधा धराधरः॥",
+            "तेजोवृषो द्युतिधरः\nसर्वशस्त्रभृतां वरः।\nप्रग्रहो निग्रहो व्यग्रो\nनैकशृङ्गो गदाग्रजः॥",
+            "चतुर्मूर्तिश्चतुर्बाहुश्\nचतुर्व्यूहश्चतुर्गतिः।\nचतुरात्मा चतुर्भावश्\nचतुर्वेदविदेकपात्॥",
+            "समावर्तोऽनिवृत्तात्मा\nदुर्जयो दुरतिक्रमः।\nदुर्लभो दुर्गमो दुर्गो\nदुरावासो दुरारिहा॥",
+            "शुभाङ्गो लोकसारङ्गः\nसुतन्तुस्तन्तुवर्धनः।\nइन्द्रकर्मा महाकर्मा\nकृतकर्मा कृतागमः॥",
+            "उद्भवः सुन्दरः सुन्दो\nरत्ननाभः सुलोचनः।\nअर्को वाजसनः शृङ्गी\nजयन्तः सर्वविज्जयी॥",
+            "सुवर्णबिन्दुरक्षोभ्यः\nसर्ववागीश्वरेश्वरः।\nमहाह्रदो महागर्तो\nमहाभूतो महानिधिः॥",
+            "कुमुदः कुन्दरः कुन्दः\nपर्जन्यः पावनोऽनिलः।\nअमृताशोऽमृतवपुः\nसर्वज्ञः सर्वतोमुखः॥",
+            "सुलभः सुव्रतः सिद्धः\nशत्रुजिच्छत्रुतापनः।\nन्यग्रोधोऽदुम्बरोऽश्वत्थश्\nचाणूरान्ध्रनिषूदनः॥",
+            "सहस्रार्चिः सप्तजिह्वः\nसप्तैधाः सप्तवाहनः।\nअमूर्तिरनघोऽचिन्त्यो\nभयकृद्भयनाशनः॥",
+            "अणुर्बृहत्कृशः स्थूलो\nगुणभृन्निर्गुणो महान्।\nअधृतः स्वधृतः स्वास्यः\nप्राग्वंशो वंशवर्धनः॥",
+            "भारभृत्कथितो योगी\nयोगीशः सर्वकामदः।\nआश्रमः श्रमणः क्षामः\nसुपर्णो वायुवाहनः॥",
+            "धनुर्धरो धनुर्वेदो\nदण्डो दमयिता दमः।\nअपराजितः सर्वसहो\nनियन्ताऽनियमोऽयमः॥",
+            "सत्त्ववान्सात्त्विकः सत्यः\nसत्यधर्मपरायणः।\nअभिप्रायः प्रियार्होऽर्हः\nप्रियकृत्प्रीतिवर्धनः॥",
+            "विहायसगतिर्ज्योतिः\nसुरुचिर्हुतभुग्विभुः।\nरविर्विरोचनः सूर्यः\nसविता रविलোচनः॥",
+            "अनन्तो हुतभुग्भोक्ता\nसुखदो नैकजोऽग्रजः।\nअनिर्विण्णः सदामर्षी\nलोकाधिष्ठानमद्भुतः॥",
+            "सनात्सनातनतमः\nकपिलः कपिरव्ययः।\nस्वस्तिदः स्वस्तिकृत्स्वस्ति\nस्वस्तिभुक्स्वस्तिदक्षिणः॥",
+            "अरौद्रः कुण्डली चक्री\nविक्रम्यूर्जितशासनः।\nशब्दातिगः शब्दसहः\nशिशिरः शर्वरीकरः॥",
+            "अक्रूरः पेशलो दक्षो\nदक्षिणः क्षमिणां वरः।\nविद्वत्तमो वीतभयः\nपुण्यश्रवणकीर्तनः॥",
+            "उत्तारणो दुष्कृतिहा\nपुण्यो दुःस्वप्ननाशनः।\nवीरहा रक्षणः सन्तो\nजीवनः पर्यवस्थितः॥",
+            "अनंतरूपोऽनन्तश्रीर्\nजितमन्युर्भयापहः।\nचतुरश्रो गभीरात्मा\nविदिशो व्यादिशो दिशः॥",
+            "अनादिर्भूर्भुवो लक्ष्मीः\nसुवीरो रुचिराङ्गदः।\nजननो जनजन्मादिर्\nभीमो भीमपराक्रमः॥",
+            "आधारनिलयोऽधाता\nपुष्पहासः प्रजागरः।\nऊर्ध्वगः सत्पथाचारः\nप्राणदः प्रणवः पणः॥",
+            "प्रमाणं प्राणनिलयः\nप्राणभृत्प्राणजीवनः।\nतत्त्वं तत्त्वविदेकात्मा\nजन्ममृत्युजरातिगः॥",
+            "भूर्भुवःस्वस्तरुस्तारः\nसविता प्रपितामहः।\nयज्ञो यज्ञपतिर्यज्वा\nयज्ञाङ्गो यज्ञवाहनः॥",
+            "यज्ञभृद्यज्ञकृद्यज्ञी\nयज्ञभुग्यज्ञसाधनः।\nयज्ञान्तकृद्यज्ञगुह्यम\nन्नमन्नाद एव च॥",
+            "आत्मयोनिः स्वयंजातो\nवैखानः सामगायनः।\nदेवकीनन्दनः स्रष्टा\nक्षितीशः पापनाशनः॥",
+            "शङ्खभृन्नन्दकी चक्री\nशार्ङ्गधन्वा गदाधरः।\nरथाङ्गपाणिरक्षोभ्यः\nसर्वप्रहरणायुधः॥",
+            "सर्वप्रहरणायुध ॐ नम इति।\nवनमाली गदी शार्ङ्गी\nशङ्खी चक्री च नन्दकी।\nश्रीमान् नारायणो विष्णुर्\nवासुदेवोऽभिरक्षतु॥"
+        ];
+
+        // Normalize any stray non-Devanagari glyph in verse 94 just in case
+        VISHNU_SAHASRANAMA_VERSES[93] = "विहायसगतिर्ज्योतिः\nसुरुचिर्हुतभुग्विभुः।\nरविर्विरोचनः सूर्यः\nसविता रविलোচनः॥".replace("रविलোচनः", "रविलোচनः".replace("োচ", "ोच"));
+
+        /**
+         * Convert Western Arabic numerals (1..108) into Devanagari numerals (१..१०८)
+         */
+        const DEVANAGARI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+        function toDevanagariNumber(num) {
+            return String(num)
+                .split('')
+                .map(char => DEVANAGARI_DIGITS[parseInt(char, 10)] ?? char)
+                .join('');
+        }
+
+        // Application State (0-indexed: 0 = Verse 1, 107 = Verse 108)
+        let currentIndex = 0;
+
+        // DOM Elements
+        const verseTouchArea = document.getElementById('verseTouchArea');
+        const verseTextEl = document.getElementById('verseText');
+        const verseNumberEl = document.getElementById('verseNumber');
+        const headerCounterEl = document.getElementById('headerCounter');
+
+        // Modal Elements
+        const jumpMenuBtn = document.getElementById('jumpMenuBtn');
+        const jumpModal = document.getElementById('jumpModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeModalBottomBtn = document.getElementById('closeModalBottomBtn');
+        const resetFirstBtn = document.getElementById('resetFirstBtn');
+        const verseGrid = document.getElementById('verseGrid');
+
+        /**
+         * Render the current verse and Devanagari verse number with smooth feedback
+         */
+        function renderVerse(index) {
+            const total = VISHNU_SAHASRANAMA_VERSES.length;
+            // Wrap around safely in both positive and negative directions
+            currentIndex = ((index % total) + total) % total;
+
+            const humanVerseNum = currentIndex + 1;
+            const sanskritNum = toDevanagariNumber(humanVerseNum);
+
+            // Subtle fade-in update
+            verseTouchArea.style.opacity = '0.35';
+            requestAnimationFrame(() => {
+                verseTextEl.textContent = VISHNU_SAHASRANAMA_VERSES[currentIndex];
+                verseNumberEl.textContent = `${sanskritNum}॥`;
+                headerCounterEl.textContent = `${sanskritNum} / १०८`;
+                verseTouchArea.style.opacity = '1';
+            });
+
+            // Persist reading progress locally
+            try {
+                localStorage.setItem('vishnu_sahasranama_verse_idx', String(currentIndex));
+            } catch (e) {
+                // Ignore storage restrictions in private browsing
+            }
+        }
+
+        /**
+         * Advance to next verse (1 -> 2 -> ... -> 108 -> 1)
+         */
+        function nextVerse() {
+            triggerHaptic(12);
+            renderVerse(currentIndex + 1);
+        }
+
+        /**
+         * Go back to previous verse (108 -> 107 -> ... -> 1 -> 108)
+         */
+        function prevVerse() {
+            triggerHaptic([25, 30, 25]);
+            renderVerse(currentIndex - 1);
+        }
+
+        /**
+         * Subtle mobile vibration feedback when supported
+         */
+        function triggerHaptic(pattern) {
+            if (navigator && typeof navigator.vibrate === 'function') {
+                try {
+                    navigator.vibrate(pattern);
+                } catch (e) {}
+            }
+        }
+
+        /**
+         * Unified Pointer / Touch & Mouse Press vs Long-Press Handler
+         * - Short press (< 500ms): advances to next verse
+         * - Long press (>= 500ms): displays previous verse
+         */
+        const LONG_PRESS_DURATION = 500; // milliseconds
+        let pressTimer = null;
+        let longPressTriggered = false;
+        let isPressActive = false;
+        let startX = 0;
+        let startY = 0;
+
+        function handlePressStart(e) {
+            // Only respond to primary mouse button or touch
+            if (e.type === 'mousedown' && e.button !== 0) return;
+
+            isPressActive = true;
+            longPressTriggered = false;
+            verseTouchArea.classList.add('verse-pressed');
+
+            if (e.touches && e.touches.length > 0) {
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+            } else {
+                startX = e.clientX;
+                startY = e.clientY;
+            }
+
+            clearTimeout(pressTimer);
+            pressTimer = setTimeout(() => {
+                if (isPressActive) {
+                    longPressTriggered = true;
+                    verseTouchArea.classList.remove('verse-pressed');
+                    prevVerse();
+                }
+            }, LONG_PRESS_DURATION);
+        }
+
+        function handlePressMove(e) {
+            if (!isPressActive) return;
+            let currentX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+            let currentY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+
+            // Cancel press if user drags/scrolls significantly (> 18px)
+            if (Math.abs(currentX - startX) > 18 || Math.abs(currentY - startY) > 18) {
+                cancelPress();
+            }
+        }
+
+        function handlePressEnd(e) {
+            if (!isPressActive) return;
+            clearTimeout(pressTimer);
+            verseTouchArea.classList.remove('verse-pressed');
+
+            // Prevent ghost mouse events after touch events
+            if (e.type === 'touchend') {
+                e.preventDefault();
+            }
+
+            if (!longPressTriggered) {
+                nextVerse();
+            }
+
+            isPressActive = false;
+            longPressTriggered = false;
+        }
+
+        function cancelPress() {
+            clearTimeout(pressTimer);
+            isPressActive = false;
+            longPressTriggered = false;
+            verseTouchArea.classList.remove('verse-pressed');
+        }
+
+        // Touch Events (Mobile / Tablet)
+        verseTouchArea.addEventListener('touchstart', handlePressStart, { passive: true });
+        verseTouchArea.addEventListener('touchmove', handlePressMove, { passive: true });
+        verseTouchArea.addEventListener('touchend', handlePressEnd, { passive: false });
+        verseTouchArea.addEventListener('touchcancel', cancelPress);
+
+        // Mouse Events (Desktop / Laptop)
+        verseTouchArea.addEventListener('mousedown', handlePressStart);
+        verseTouchArea.addEventListener('mousemove', handlePressMove);
+        verseTouchArea.addEventListener('mouseup', handlePressEnd);
+        verseTouchArea.addEventListener('mouseleave', cancelPress);
+
+        // Prevent long-press right-click context menu on verse area
+        verseTouchArea.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+
+        // Keyboard accessibility (Space/ArrowRight -> Next, ArrowLeft -> Previous)
+        document.addEventListener('keydown', (e) => {
+            if (!jumpModal.classList.contains('hidden')) return;
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                nextVerse();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevVerse();
+            }
+        });
+
+        /**
+         * Build Quick Verse Jumper Grid (१ to १०८)
+         */
+        function buildVerseGrid() {
+            const fragment = document.createDocumentFragment();
+            for (let i = 0; i < VISHNU_SAHASRANAMA_VERSES.length; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = toDevanagariNumber(i + 1);
+                btn.className = 'py-2 rounded-lg text-sm font-semibold border border-zinc-200 hover:bg-purple-100 hover:border-purple-300 active:scale-95 transition';
+                btn.addEventListener('click', () => {
+                    renderVerse(i);
+                    closeJumpModal();
+                });
+                fragment.appendChild(btn);
+            }
+            verseGrid.appendChild(fragment);
+        }
+
+        function openJumpModal() {
+            // Highlight currently active verse button
+            const buttons = verseGrid.querySelectorAll('button');
+            buttons.forEach((btn, idx) => {
+                if (idx === currentIndex) {
+                    btn.classList.add('bg-[#d8bfff]', 'text-zinc-950', 'border-purple-400');
+                } else {
+                    btn.classList.remove('bg-[#d8bfff]', 'text-zinc-950', 'border-purple-400');
+                }
+            });
+            jumpModal.classList.remove('hidden');
+            jumpModal.classList.add('flex');
+        }
+
+        function closeJumpModal() {
+            jumpModal.classList.add('hidden');
+            jumpModal.classList.remove('flex');
+        }
+
+        jumpMenuBtn.addEventListener('click', openJumpModal);
+        closeModalBtn.addEventListener('click', closeJumpModal);
+        closeModalBottomBtn.addEventListener('click', closeJumpModal);
+        resetFirstBtn.addEventListener('click', () => {
+            renderVerse(0);
+            closeJumpModal();
+        });
+        jumpModal.addEventListener('click', (e) => {
+            if (e.target === jumpModal) closeJumpModal();
+        });
+
+        /**
+         * ============================================================================
+         * PROGRESSIVE WEB APP (PWA) SETUP FOR GITHUB PAGES (github.io)
+         * - Generates crisp 192x192 & 512x512 PNG icons via HTML5 Canvas (Vishnu Tilak + Om)
+         * - Builds relative-path Web App Manifest (works on username.github.io/repo-name/)
+         * - Registers real ./sw.js when hosted on GitHub Pages, with Blob SW fallback
+         * - Handles beforeinstallprompt & provides 1-click export of index.html, manifest.json, sw.js
+         * ============================================================================
+         */
+        let generatedIcon192 = '';
+        let generatedIcon512 = '';
+        let deferredInstallPrompt = null;
+
+        const installAppBtn = document.getElementById('installAppBtn');
+        const installBtnLabel = document.getElementById('installBtnLabel');
+        const pwaModal = document.getElementById('pwaModal');
+        const closePwaModalBtn = document.getElementById('closePwaModalBtn');
+        const nativeInstallSection = document.getElementById('nativeInstallSection');
+        const triggerNativeInstallBtn = document.getElementById('triggerNativeInstallBtn');
+        const swStatusBadge = document.getElementById('swStatusBadge');
+        const exportFeedback = document.getElementById('exportFeedback');
+
+        /**
+         * Draw high-DPI sacred Vishnu Tilak (Urdhva Pundra) & Om icon onto an offscreen Canvas
+         * and return a crisp PNG Data URL.
+         */
+        function createSacredAppIconDataURL(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Soft lavender-to-cream radial background matching header theme (#d8bfff)
+            const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+            bgGrad.addColorStop(0, '#e9d8fd');
+            bgGrad.addColorStop(0.55, '#d8bfff');
+            bgGrad.addColorStop(1, '#c4a1ff');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // Inner golden sacred aura circle
+            const cx = size / 2;
+            const cy = size / 2;
+            const radius = size * 0.41;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fillStyle = '#fffbeb';
+            ctx.fill();
+            ctx.lineWidth = Math.max(2, size * 0.022);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.stroke();
+
+            // Sacred Urdhva Pundra (Vishnu Tilak) in center
+            const tilakTop = cy - size * 0.21;
+            const tilakBottom = cy + size * 0.14;
+            const tilakHalfW = size * 0.115;
+
+            ctx.beginPath();
+            ctx.moveTo(cx - tilakHalfW, tilakTop);
+            ctx.lineTo(cx - tilakHalfW, tilakBottom - size * 0.05);
+            ctx.quadraticCurveTo(cx, tilakBottom + size * 0.05, cx + tilakHalfW, tilakBottom - size * 0.05);
+            ctx.lineTo(cx + tilakHalfW, tilakTop);
+            ctx.lineWidth = Math.max(3, size * 0.036);
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#1e3a8a';
+            ctx.stroke();
+
+            // Central Crimson Sri Choornam line
+            ctx.beginPath();
+            ctx.moveTo(cx, tilakTop + size * 0.02);
+            ctx.lineTo(cx, tilakBottom - size * 0.01);
+            ctx.lineWidth = Math.max(2.5, size * 0.028);
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#ef4444';
+            ctx.stroke();
+
+            // Sacred Devanagari "ॐ" below Tilak
+            ctx.fillStyle = '#b91c1c';
+            ctx.font = `bold ${Math.round(size * 0.14)}px "Noto Sans Devanagari", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('ॐ', cx, cy + size * 0.27);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        /**
+         * Build relative-path Web App Manifest JSON compatible with GitHub Pages subpaths
+         */
+        function buildManifestObject() {
+            // Resolve current directory path cleanly so GitHub Pages /<repo>/ works reliably
+            const basePath = window.location.pathname.endsWith('/')
+                ? window.location.pathname
+                : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+
+            return {
+                name: "॥ श्री विष्णु सहस्रनाम ॥",
+                short_name: "विष्णु सहस्रनाम",
+                description: "श्री विष्णु सहस्रनाम स्तोत्रम् - सम्पूर्ण १०८ श्लोक (ऑफ़लाइन मोबाइल ऐप)",
+                start_url: "./index.html",
+                scope: basePath || "./",
+                display: "standalone",
+                orientation: "portrait",
+                background_color: "#ffffff",
+                theme_color: "#d8bfff",
+                lang: "sa",
+                icons: [
+                    {
+                        src: generatedIcon192,
+                        sizes: "192x192",
+                        type: "image/png",
+                        purpose: "any maskable"
+                    },
+                    {
+                        src: generatedIcon512,
+                        sizes: "512x512",
+                        type: "image/png",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+        }
+
+        /**
+         * Generate Service Worker source code (sw.js) with relative-path offline caching
+         */
+        function getServiceWorkerSourceCode() {
+            return `// Service Worker for Sri Vishnu Sahasranama PWA (GitHub Pages Compatible)
+const CACHE_NAME = 'vishnu-sahasranama-v1';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json'
+];
+
+// Install: Cache core app shell using relative paths for github.io subpaths
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(CORE_ASSETS).catch(() => Promise.resolve());
+    })
+  );
+  self.skipWaiting();
+});
+
+// Activate: Clean up older cache versions
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+// Fetch: Cache-first with network fallback & runtime caching (fonts, Tailwind, Vishnu artwork)
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html') || caches.match('./');
+          }
+        });
+    })
+  );
+});
+`;
+        }
+
+        /**
+         * Initialize Icons, Dynamic Manifest Blob, and Service Worker Registration
+         */
+        async function initPWA() {
+            generatedIcon192 = createSacredAppIconDataURL(192);
+            generatedIcon512 = createSacredAppIconDataURL(512);
+
+            // Set Apple Touch Icon, Favicon, and Modal Preview
+            document.getElementById('appleTouchIconLink').href = generatedIcon192;
+            document.getElementById('faviconLink').href = generatedIcon192;
+            document.getElementById('modalAppIconPreview').src = generatedIcon192;
+
+            // Inject dynamic Manifest Data URL so single-file deployment works out of the box
+            const manifestObj = buildManifestObject();
+            const manifestJsonStr = JSON.stringify(manifestObj, null, 2);
+            const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(manifestJsonStr);
+            document.getElementById('pwaManifestLink').href = manifestDataUri;
+
+            // Register Service Worker (tries ./sw.js first on GitHub Pages, falls back to inline Blob SW)
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                try {
+                    const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+                    swStatusBadge.textContent = 'ऑफ़लाइन सक्रिय ✓';
+                    swStatusBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+                } catch (err) {
+                    // Fallback: Register inline Blob Service Worker if standalone sw.js isn't uploaded yet
+                    try {
+                        const swBlob = new Blob([getServiceWorkerSourceCode()], { type: 'application/javascript' });
+                        const swBlobUrl = URL.createObjectURL(swBlob);
+                        await navigator.serviceWorker.register(swBlobUrl);
+                        swStatusBadge.textContent = 'सिंगल-फ़ाइल PWA ✓';
+                        swStatusBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold';
+                    } catch (blobErr) {
+                        swStatusBadge.textContent = 'GitHub.io रेडी';
+                    }
+                }
+            } else {
+                swStatusBadge.textContent = 'HTTPS / GitHub.io रेडी';
+            }
+
+            // Detect if already running in standalone installed PWA mode
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                installBtnLabel.textContent = 'ऑफ़लाइन ✓';
+            }
+        }
+
+        // Capture browser native install prompt (Chrome / Edge / Android)
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            installBtnLabel.textContent = 'इंस्टॉल +';
+            nativeInstallSection.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            installBtnLabel.textContent = 'इंस्टॉल्ड ✓';
+            nativeInstallSection.classList.add('hidden');
+            closePwaModal();
+        });
+
+        // Header Install button opens the clean PWA Install & Export drawer
+        installAppBtn.addEventListener('click', () => {
+            exportFeedback.textContent = '';
+            pwaModal.classList.remove('hidden');
+            pwaModal.classList.add('flex');
+        });
+
+        function closePwaModal() {
+            pwaModal.classList.add('hidden');
+            pwaModal.classList.remove('flex');
+        }
+
+        closePwaModalBtn.addEventListener('click', closePwaModal);
+        pwaModal.addEventListener('click', (e) => {
+            if (e.target === pwaModal) closePwaModal();
+        });
+
+        triggerNativeInstallBtn.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                nativeInstallSection.classList.add('hidden');
+            }
+        });
+
+        /**
+         * Helper to download static files for GitHub Pages deployment
+         */
+        function downloadTextFile(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            exportFeedback.textContent = `✓ ${filename} डाउनलोड हो गई है!`;
+        }
+
+        document.getElementById('downloadIndexBtn').addEventListener('click', () => {
+            // Export clean HTML pointing to ./manifest.json for static GitHub Pages repo
+            let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            fullHtml = fullHtml.replace(/href="data:application\/manifest\+json[^"]*"/, 'href="./manifest.json"');
+            downloadTextFile('index.html', fullHtml, 'text/html;charset=utf-8');
+        });
+
+        document.getElementById('downloadManifestBtn').addEventListener('click', () => {
+            const staticManifest = buildManifestObject();
+            staticManifest.scope = './';
+            const manifestText = JSON.stringify(staticManifest, null, 2);
+            downloadTextFile('manifest.json', manifestText, 'application/manifest+json;charset=utf-8');
+        });
+
+        document.getElementById('downloadSwBtn').addEventListener('click', () => {
+            downloadTextFile('sw.js', getServiceWorkerSourceCode(), 'application/javascript;charset=utf-8');
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initPWA();
+            buildVerseGrid();
+            let savedIndex = 0;
+            try {
+                const stored = localStorage.getItem('vishnu_sahasranama_verse_idx');
+                if (stored !== null && !isNaN(parseInt(stored, 10))) {
+                    savedIndex = parseInt(stored, 10);
+                }
+            } catch (e) {}
+            renderVerse(savedIndex);
+        });
+    </script>
+</body>
+</html>
