@@ -55618,10 +55618,10 @@ m=A.VE("\u0965 \u0936\u094d\u0930\u0940 \u0935\u093f\u0937\u094d\u0923\u0941 \u0
 s=A.ahb(o,o,new A.oz("images/vishnu.jpg",o,o))
 r=a.ae(t.ux)
 q=p.gO_()
-return new A.rF(new A.ow(m,n,new A.Hb(o,o,1/0,56),o),A.LH(A.adT(A.a([new A.pU(s,200,o),A.VE("\u0965 \u0939\u0930\u093f\u0903 \u0950 \u0965",(r==null?B.ii:r).w.Rz(1),B.cx),A.ON(o,A.a2P(o,A.VE(p.f[p.d],A.aE(a).p3.b,B.cx),o,o,o,o,B.aG,o),B.aQ,!1,o,o,o,o,o,o,o,o,o,o,o,o,o,o,q,o,o,o,o,o,o),A.VE("Version: "+p.e,A.nh(o,o,o,o,o,o,o,o,o,o,o,12,o,o,o,o,o,!0,o,o,o,o,o,o,o,o),B.cx)],t.nA),B.Bo),o,o),A.a6j(B.xK,!1,q,"Increment"),o)}}
+return new A.rF(new A.ow(m,n,new A.Hb(o,o,1/0,56),o),A.LH(A.adT(A.a([new A.pU(s,200,o),A.VE("\u0965 \u0939\u0930\u093f\u0903 \u0950 \u0965",(r==null?B.ii:r).w.Rz(1),B.cx),A.ON(o,A.a2P(o,A.VE(p.f[p.d],A.aE(a).p3.b,B.cx),o,o,o,o,B.aG,o),B.aQ,!1,o,o,o,o,o,o,o,o,o,o,o,o,o,o,q,o,o,o,o,o,o),A.VE("Version: "+p.e,A.nh(o,o,o,o,o,o,o,o,o,o,o,12,o,o,o,o,o,!0,o,o,o,o,o,o,o,o),B.cx)],t.nA),B.Bo),o,o),A.a6j(A.VE("-",o,o),!1,q,"Increment"),o)}}
 A.ZH.prototype={
 $0(){var s=this.a
-if(++s.d===108)s.d=0},
+s.d=s.d===0?s.f.length-1:s.d-1},
 $S:0}
 A.ZI.prototype={
 $0(){this.a.e=this.b.c},
